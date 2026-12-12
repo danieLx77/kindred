@@ -77,7 +77,10 @@ describe("seletor de idioma", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("pt-BR");
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("pt-BR");
@@ -144,7 +147,7 @@ describe("persistência do idioma", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
   });
@@ -156,7 +159,7 @@ describe("persistência do idioma", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
   });
 
@@ -166,7 +169,10 @@ describe("persistência do idioma", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -176,7 +182,7 @@ describe("persistência do idioma", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
   });
 
@@ -187,7 +193,10 @@ describe("persistência do idioma", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -205,7 +214,7 @@ describe("persistência do idioma", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
   });
 });

@@ -7,7 +7,10 @@ describe("App", () => {
     renderApp({ language: "pt-BR" });
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
 
     expect(screen.queryByText(/vite \+ react/i)).not.toBeInTheDocument();

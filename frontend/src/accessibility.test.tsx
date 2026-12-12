@@ -41,12 +41,15 @@ describe("navegação por teclado", () => {
 
     const expectedOrder = [
       screen.getByRole("link", { name: "Ir para o conteúdo principal" }),
-      screen.getByRole("link", { name: "Kindred" }),
+      within(screen.getByRole("banner")).getByRole("link", { name: "Kindred" }),
       screen.getByRole("link", { name: "Início" }),
       screen.getByRole("link", { name: "Explorar" }),
+      screen.getByRole("navigation").querySelector<HTMLAnchorElement>('a[href="#como-funciona"]')!,
       screen.getByRole("button", { name: "Português (Brasil)" }),
       screen.getByRole("button", { name: "Inglês (Estados Unidos)" }),
-      screen.getByRole("link", { name: "Explorar projetos" }),
+      screen.getByRole("button", { name: "Menu" }),
+      screen.getByRole("link", { name: "Explorar projetos no catálogo" }),
+      screen.getByRole("searchbox"),
     ];
 
     for (const element of expectedOrder) {
@@ -113,7 +116,7 @@ describe("navegação por teclado", () => {
     await user.keyboard("{Enter}");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "English (United States)" })).toHaveFocus();
   });
@@ -135,7 +138,10 @@ describe("navegação por teclado", () => {
       "true",
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
   });
 
