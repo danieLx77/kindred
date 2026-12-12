@@ -20,7 +20,10 @@ describe("rotas", () => {
 
     const second = renderApp({ route: "/explore", language: "pt-BR" });
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
     second.unmount();
 
@@ -82,9 +85,15 @@ describe("navegação", () => {
     await user.click(nav.getByRole("link", { name: "Explorar" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
-    expect(nav.getByRole("link", { name: "Explorar" })).toHaveAttribute("aria-current", "page");
+    expect(nav.getByRole("link", { name: "Explorar projetos" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(nav.getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current");
 
     await user.click(nav.getByRole("link", { name: "Início" }));
@@ -103,8 +112,23 @@ describe("navegação", () => {
     await user.click(screen.getByRole("link", { name: "Explorar projetos" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
+  });
+
+  it("navega da Explore às seções institucionais da landing e entrega o foco", async () => {
+    const { user } = renderApp({ route: "/explore", language: "pt-BR" });
+    const about = within(mainNav()).getByRole("link", { name: "Sobre o Kindred" });
+    expect(about).toHaveAttribute("href", "/#impacto");
+    const finalCta = within(screen.getByRole("main")).getByRole("link", {
+      name: "Começar a explorar",
+    });
+    expect(finalCta).toHaveAttribute("href", "/#como-funciona");
+    await user.click(about);
+    expect(document.getElementById("impacto")).toHaveFocus();
   });
 
   it("a página de projeto volta para Explorar", async () => {
@@ -113,7 +137,10 @@ describe("navegação", () => {
     await user.click(screen.getByRole("link", { name: "Voltar para Explorar" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
   });
 

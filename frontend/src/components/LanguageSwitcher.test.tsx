@@ -38,21 +38,27 @@ describe("seletor de idioma", () => {
   it("troca os textos fixos da interface, o <html lang> e o título", async () => {
     const { user } = renderApp({ route: "/explore", language: "pt-BR" });
     expect(document.documentElement.lang).toBe("pt-BR");
+    const header = within(screen.getByRole("banner"));
+    await user.click(header.getByLabelText("Idioma", { selector: "summary" }));
 
     await user.click(
       languageGroup("Idioma").getByRole("button", { name: "Inglês (Estados Unidos)" }),
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: "Explore projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Discover initiatives that change lives." }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Skip to main content" })).toBeInTheDocument();
     expect(await screen.findByText("No projects are available right now.")).toBeInTheDocument(); // estado partilhado
     expect(screen.getByRole("contentinfo")).toHaveTextContent(
-      "Project and organization content comes from external sources",
+      "Kindred is a discovery platform and does not process donations directly",
     );
     expect(document.documentElement.lang).toBe("en");
     expect(document.title).toBe("Explore · Kindred");
+    expect(header.getByLabelText("Language", { selector: "summary" })).toHaveFocus();
+    await user.click(header.getByLabelText("Language", { selector: "summary" }));
     expect(
       languageGroup("Language").getByRole("button", { name: "English (United States)" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -130,7 +136,12 @@ describe("persistência do idioma", () => {
       }),
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: "Explore projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Discover initiatives that change lives." }),
+    ).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole("banner")).getByLabelText("Language", { selector: "summary" }),
+    );
     expect(
       languageGroup("Language").getByRole("button", { name: "English (United States)" }),
     ).toHaveAttribute("aria-pressed", "true");

@@ -60,7 +60,10 @@ describe("Home", () => {
       "/explore?q=educa%C3%A7%C3%A3o+%26+inclus%C3%A3o+%2B+sa%C3%BAde%3F+%23a%C3%A7%C3%A3o",
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
   });
@@ -83,7 +86,9 @@ describe("Home", () => {
     await user.click(screen.getByRole("button", { name: "Search" }));
 
     expect(currentLocation()).toBe("/explore?q=water");
-    expect(screen.getByRole("heading", { level: 1, name: "Explore projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Discover initiatives that change lives." }),
+    ).toBeInTheDocument();
 
     unmount();
     renderApp();

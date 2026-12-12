@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import type { ExplorePageCache } from "../api/explorePageCache";
 import { KindredApiError, fetchProjects } from "../api/projects";
+import { LandingNextStep } from "../components/LandingNextStep";
 import { ProjectResultCard } from "../components/ProjectResultCard";
 import { StateMessage } from "../components/StateMessage";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { paths } from "../routes";
+import { ExploreDiscovery } from "./ExploreDiscovery";
+import { ExploreToolbar } from "./ExploreToolbar";
 import "./explore.css";
 
 type Cursor = string | null;
@@ -115,9 +118,11 @@ function ExploreResults({
           disabled={!hasPrevious || result.status === "loading"}
           onClick={() => openPage(query, previous.at(-1) ?? null, previous.slice(0, -1))}
         >
-          {t("explore.previous")}
+          <span aria-hidden="true">←</span> {t("explore.previous")}
         </button>
-        <span role="status">{data ? t("explore.page", { page: data.pagination.page }) : ""}</span>
+        <span className="explore-pagination__page" role="status">
+          {data ? t("explore.page", { page: data.pagination.page }) : ""}
+        </span>
         <button
           type="button"
           className="button button--secondary"
@@ -126,7 +131,7 @@ function ExploreResults({
             if (next !== null) openPage(query, next, [...previous, cursor]);
           }}
         >
-          {t("explore.next")}
+          {t("explore.next")} <span aria-hidden="true">→</span>
         </button>
         {showFirst && (
           <button
@@ -173,50 +178,31 @@ export function ExplorePage({ cache }: { cache: ExplorePageCache }) {
     focusResults();
   }
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const newQuery = normalizeQuery(String(new FormData(event.currentTarget).get("q") ?? ""));
-    const input = event.currentTarget.querySelector("input");
-    if (input) input.value = newQuery;
-    openPage(newQuery, null, []);
-  }
-
   return (
-    <section className="explore" aria-labelledby="explore-heading">
-      <div className="explore-intro">
-        <h1 id="explore-heading">{t("explore.heading")}</h1>
-        <p className="lead">{t("explore.lead")}</p>
-        <form key={pageKey} role="search" onSubmit={submit}>
-          <label htmlFor="explore-query">{t("explore.searchLabel")}</label>
-          <div className="explore-search">
-            <input id="explore-query" name="q" type="search" defaultValue={query} maxLength={200} />
-            <button type="submit" className="button">
-              {t("explore.search")}
-            </button>
-            <button
-              type="reset"
-              className="button button--secondary"
-              onClick={() => openPage("", null, [])}
-            >
-              {t("explore.clear")}
-            </button>
-          </div>
-        </form>
-      </div>
-      <section className="explore-section" aria-labelledby="explore-results-heading">
-        <h2 id="explore-results-heading" ref={resultsHeading} tabIndex={-1}>
-          {t("explore.results")}
-        </h2>
-        <ExploreResults
+    <>
+      <div className="explore">
+        <ExploreDiscovery
           key={pageKey}
-          cache={cache}
           query={query}
-          cursor={cursor}
-          previous={previous}
-          focusResults={focusResults}
-          openPage={openPage}
+          onSearch={(term) => openPage(term, null, [])}
         />
-      </section>
-    </section>
+        <section className="explore-wrap explore-section" aria-labelledby="explore-results-heading">
+          <h2 id="explore-results-heading" ref={resultsHeading} tabIndex={-1}>
+            {t("explore.results")}
+          </h2>
+          <ExploreToolbar key={query} query={query} onClear={() => openPage("", null, [])} />
+          <ExploreResults
+            key={pageKey}
+            cache={cache}
+            query={query}
+            cursor={cursor}
+            previous={previous}
+            focusResults={focusResults}
+            openPage={openPage}
+          />
+        </section>
+      </div>
+      <LandingNextStep to="/#como-funciona" />
+    </>
   );
 }

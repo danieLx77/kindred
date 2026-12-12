@@ -1,35 +1,14 @@
 import type { SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { Arrow, Picture } from "../components/LandingMedia";
+import { LandingNextStep } from "../components/LandingNextStep";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { paths } from "../routes";
 import { causeImages, exploreSearch, landingCopy, storyImages } from "./landingCopy";
 import "./landing.css";
 
 const QUERY_PARAMETER = "q";
-
-function Picture({
-  name,
-  alt = "",
-  mobile = true,
-  eager = false,
-}: {
-  name: string;
-  alt?: string;
-  mobile?: boolean;
-  eager?: boolean;
-}) {
-  return (
-    <picture className="landing-photo">
-      {mobile && <source media="(max-width: 760px)" srcSet={`/landing/${name}-mobile.png`} />}
-      <img src={`/landing/${name}-desktop.png`} alt={alt} loading={eager ? "eager" : "lazy"} />
-    </picture>
-  );
-}
-
-function Arrow() {
-  return <span aria-hidden="true"> →</span>;
-}
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
@@ -225,27 +204,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section
-        id="proximo-passo"
-        className="landing-section landing-dark"
-        aria-labelledby="next-heading"
-      >
-        <div className="landing-wrap landing-split">
-          <div>
-            <p className="landing-kicker">{copy.next}</p>
-            <h2 id="next-heading">{copy.nextTitle}</h2>
-            <p>{copy.nextIntro}</p>
-            <Link className="button" to={paths.explore}>
-              {copy.nextLink}
-              <Arrow />
-            </Link>
-          </div>
-          <figure>
-            <Picture name="encontro" />
-            <figcaption>{copy.nextCaption}</figcaption>
-          </figure>
-        </div>
-      </section>
+      <LandingNextStep />
     </>
   );
 }

@@ -50,6 +50,10 @@ function deferred() {
   return { promise, release };
 }
 
+function projectLinkName(title: string) {
+  return (name: string) => name === `Conhecer projeto ${title}` || name === `View project ${title}`;
+}
+
 describe("Explore", () => {
   it("carrega o catálogo, mostra cards completos e parciais e abre a rota de detalhe", async () => {
     const gate = deferred();
@@ -75,7 +79,8 @@ describe("Explore", () => {
 
     const list = await screen.findByRole("list", { name: "Resultados de projetos" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(list).getByText("Education · Brazil")).toBeInTheDocument();
+    expect(within(list).getByText("Education")).toBeInTheDocument();
+    expect(within(list).getByText(/Brazil/)).toBeInTheDocument();
     expect(within(list).getByText("Open School")).toBeInTheDocument();
     expect(within(list).getByText("Community classrooms.")).toBeInTheDocument();
     const image = list.querySelector("img");
@@ -86,7 +91,7 @@ describe("Explore", () => {
     fireEvent.error(image!);
     expect(list.querySelector("img")).toBeNull();
     expect(list.querySelectorAll('.explore-card__media[aria-hidden="true"]')).toHaveLength(2);
-    const partialLink = within(list).getByRole("link", { name: "Projeto 43" });
+    const partialLink = within(list).getByRole("link", { name: projectLinkName("Projeto 43") });
     expect(partialLink).toHaveAttribute("href", "/projects/43");
     await user.click(partialLink);
     expect(location()).toBe("/projects/43");
@@ -103,12 +108,51 @@ describe("Explore", () => {
     );
     const { user } = renderExplore("/");
     await user.type(screen.getByRole("searchbox"), "  educação   & inclusão+ {Enter}");
-    expect(await screen.findByRole("link", { name: education.title })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: projectLinkName(education.title) }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Pesquisar projetos sociais" })).toHaveValue(
       "educação & inclusão+",
     );
     expect(location()).toBe("/explore?q=educa%C3%A7%C3%A3o+%26+inclus%C3%A3o%2B");
     expect(seen).toEqual(["educação & inclusão+"]);
+  });
+
+  it("envia categorias e buscas populares como texto e mantém a ordenação do catálogo", async () => {
+    const requested: URLSearchParams[] = [];
+    server.use(
+      http.get(endpoint, ({ request }) => {
+        requested.push(new URL(request.url).searchParams);
+        return response([education]);
+      }),
+    );
+    const { user } = renderExplore();
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Causa" }), "Meio ambiente");
+    const searchbox = screen.getByRole("searchbox");
+    expect(searchbox).toHaveValue("Meio ambiente");
+    expect(requested).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Buscar projetos" }));
+    await waitFor(() => expect(requested.at(-1)?.get("q")).toBe("Meio ambiente"));
+
+    const categories = screen.getByRole("region", {
+      name: "Explore por causas que importam para você.",
+    });
+    expect(within(categories).getAllByRole("link")).toHaveLength(6);
+    await user.click(within(categories).getByRole("link", { name: "Educação" }));
+    await waitFor(() => expect(requested.at(-1)?.get("q")).toBe("Educação"));
+
+    await user.click(screen.getByRole("link", { name: "Reflorestamento" }));
+    await waitFor(() => expect(requested.at(-1)?.get("q")).toBe("Reflorestamento"));
+    const toolbar = document.querySelector<HTMLElement>(".explore-toolbar__desktop")!;
+    expect(within(toolbar).getByRole("button", { name: "Mais recentes" })).toBeDisabled();
+    expect(screen.getByText(/Ordem do catálogo/)).toBeInTheDocument();
+    expect(
+      requested.every((params) =>
+        [...params.keys()].every((key) => key === "q" || key === "page_size"),
+      ),
+    ).toBe(true);
   });
 
   it("avança e volta pelos cursores públicos, inclusive após histórico do navegador", async () => {
@@ -135,15 +179,21 @@ describe("Explore", () => {
     await screen.findByText("Página 2");
     expect(screen.getByRole("heading", { name: "Resultados de projetos" })).toHaveFocus();
     expect(location()).toBe("/explore?q=educa%C3%A7%C3%A3o&cursor=second%2B%2F%3D");
+    await user.click(
+      within(screen.getByRole("banner")).getByLabelText("Idioma", { selector: "summary" }),
+    );
     await user.click(screen.getByRole("button", { name: "Inglês (Estados Unidos)" }));
     expect(screen.getByText("Page 2")).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Search social projects" })).toHaveValue(
       "educação",
     );
-    expect(screen.getByRole("link", { name: "Second" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: projectLinkName("Second") })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
     expect(location()).toBe("/explore?q=educa%C3%A7%C3%A3o&cursor=second%2B%2F%3D");
     expect(seen).toEqual(["", "second+/="]);
+    await user.click(
+      within(screen.getByRole("banner")).getByLabelText("Language", { selector: "summary" }),
+    );
     await user.click(screen.getByRole("button", { name: "Portuguese (Brazil)" }));
     expect(screen.getByText("Página 2")).toBeInTheDocument();
     await user.click(next());
@@ -191,8 +241,8 @@ describe("Explore", () => {
         const list = screen.getByRole("list", { name: "Resultados de projetos" });
         expect(
           within(list)
-            .getAllByRole("link")
-            .map((link) => link.textContent),
+            .getAllByRole("heading", { level: 3 })
+            .map((heading) => heading.textContent),
         ).toEqual(projects.slice((page - 1) * 9, page * 9).map((project) => project.title));
       }
 
@@ -244,14 +294,18 @@ describe("Explore", () => {
     const form = screen.getByRole("search");
     await user.clear(within(form).getByRole("searchbox"));
     await user.type(within(form).getByRole("searchbox"), "  saúde   pública ");
-    await user.click(within(form).getByRole("button", { name: "Pesquisar" }));
+    await user.click(within(form).getByRole("button", { name: "Buscar projetos" }));
     await screen.findByText("Nenhum projeto corresponde à busca.");
     expect(location()).toBe("/explore?q=sa%C3%BAde+p%C3%BAblica");
     expect(screen.getByText("Página 1")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
 
-    await user.click(screen.getByRole("button", { name: "Limpar busca" }));
-    await screen.findByRole("link", { name: education.title });
+    await user.click(
+      within(document.querySelector(".explore-toolbar__desktop")!).getByRole("button", {
+        name: "Limpar busca",
+      }),
+    );
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     expect(location()).toBe("/explore");
     expect(screen.getByRole("searchbox")).toHaveValue("");
 
@@ -259,7 +313,7 @@ describe("Explore", () => {
     await screen.findByText("Nenhum projeto corresponde à busca.");
     await user.clear(screen.getByRole("searchbox"));
     await user.type(screen.getByRole("searchbox"), "   {Enter}");
-    await screen.findByRole("link", { name: education.title });
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     expect(location()).toBe("/explore");
     expect(queries).toEqual(["water", "water", "saúde pública", ""]);
   });
@@ -285,7 +339,7 @@ describe("Explore", () => {
       expect(alert).toHaveTextContent("Não foi possível carregar os projetos.");
       expect(alert).not.toHaveTextContent("internal");
       await user.click(within(alert).getByRole("button", { name: "Tentar novamente" }));
-      await screen.findByRole("link", { name: education.title });
+      await screen.findByRole("link", { name: projectLinkName(education.title) });
       expect(requests).toEqual([
         "?page_size=9&q=education&cursor=opaque",
         "?page_size=9&q=education&cursor=opaque",
@@ -304,7 +358,7 @@ describe("Explore", () => {
     const { user } = renderExplore("/explore?q=education&cursor=expired", "en");
     expect(await screen.findByRole("alert")).toHaveTextContent("expired");
     await user.click(screen.getByRole("button", { name: "First page" }));
-    await screen.findByRole("link", { name: education.title });
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     expect(location()).toBe("/explore?q=education");
   });
 
@@ -321,13 +375,13 @@ describe("Explore", () => {
       }),
     );
     const { user } = renderExplore("/explore?q=water");
-    await screen.findByRole("link", { name: education.title });
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     await user.click(screen.getByRole("button", { name: "Próxima" }));
     await screen.findByRole("alert");
     await user.click(screen.getByRole("button", { name: "Primeira página" }));
-    await screen.findByRole("link", { name: education.title });
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     await user.click(screen.getByRole("button", { name: "Próxima" }));
-    await screen.findByRole("link", { name: "Second" });
+    await screen.findByRole("link", { name: projectLinkName("Second") });
     expect(cursors).toEqual([null, "stale", null, "new"]);
   });
 
@@ -355,16 +409,23 @@ describe("Explore", () => {
     await requested.promise;
     await user.clear(screen.getByRole("searchbox"));
     await user.type(screen.getByRole("searchbox"), "fast{Enter}");
-    await screen.findByRole("link", { name: education.title });
+    await screen.findByRole("link", { name: projectLinkName(education.title) });
     expect(oldSignal?.aborted).toBe(true);
     slow.release();
     await returned.promise;
 
+    await user.click(
+      within(screen.getByRole("banner")).getByLabelText("Idioma", { selector: "summary" }),
+    );
     await user.click(screen.getByRole("button", { name: "Inglês (Estados Unidos)" }));
     expect(screen.getByRole("searchbox", { name: "Search social projects" })).toHaveValue("fast");
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: education.title })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Obsolete project" })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: projectLinkName(education.title) }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: projectLinkName("Obsolete project") }),
+    ).not.toBeInTheDocument();
     await waitFor(() => expect(queries).toEqual(["slow", "fast"]));
   });
 });

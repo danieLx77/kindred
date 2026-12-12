@@ -91,7 +91,10 @@ describe("navegação por teclado", () => {
     await user.keyboard("{Enter}");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Explorar projetos" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Descubra iniciativas que transformam realidades.",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
   });
