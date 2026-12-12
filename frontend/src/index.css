@@ -353,88 +353,6 @@ a {
   margin-bottom: 0;
 }
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: var(--space-5) var(--space-4);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-}
-
-.hero__content {
-  position: relative;
-  z-index: 1;
-  max-width: 34rem;
-}
-
-.hero h1 {
-  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 3.75rem);
-}
-
-.hero__art {
-  position: absolute;
-  z-index: 0;
-  right: -3.5rem;
-  bottom: -3.5rem;
-  width: 11rem;
-  height: 11rem;
-  pointer-events: none;
-}
-
-.hero__art .brand-mark {
-  --mark-a: #c8e6c9;
-  --mark-b: #a5d6a7;
-  --mark-lens: #81c784;
-  width: 100%;
-  height: 100%;
-}
-
-.home-search {
-  max-width: 31rem;
-  margin-top: var(--space-4);
-}
-
-.home-search label {
-  display: block;
-  margin-bottom: var(--space-2);
-  font-weight: 700;
-}
-
-.home-search__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.home-search__controls input {
-  flex: 1 1 12rem;
-  min-width: 0;
-  width: 100%;
-  min-height: var(--tap-target);
-  padding: var(--space-2) var(--control-pad);
-  border: 2px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.home-guide {
-  max-width: var(--reading-width);
-  margin-top: var(--space-5);
-}
-
-.home-guide h2 {
-  margin: 0 0 var(--space-3);
-  font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
-}
-
-.home-guide p {
-  margin-bottom: 0;
-  color: var(--color-muted);
-}
-
 .state-message {
   margin: var(--space-4) 0 0;
   padding: var(--space-4);
@@ -501,27 +419,5 @@ a {
   .app-main {
     padding-top: var(--space-6);
     padding-bottom: var(--space-6);
-  }
-
-  .hero {
-    padding: var(--space-6) var(--space-5);
-  }
-
-  .hero__art {
-    right: -4rem;
-    bottom: -5rem;
-    width: 17rem;
-    height: 17rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .hero__art {
-    top: 50%;
-    bottom: auto;
-    right: -2rem;
-    width: 30rem;
-    height: 30rem;
-    transform: translateY(-50%);
   }
 }

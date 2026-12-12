@@ -12,22 +12,36 @@ const OPTIONS = [
   flag: string;
 }>;
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ footer = false }: { footer?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const current = i18n.resolvedLanguage;
 
   return (
-    <div className="language-switcher" role="group" aria-label={t("language.label")}>
+    <div
+      className={footer ? "language-switcher landing-footer-language" : "language-switcher"}
+      role="group"
+      aria-label={footer ? undefined : t("language.label")}
+    >
       {OPTIONS.map(({ language, labelKey, flag }) => (
         <button
           key={language}
           type="button"
           className="language-switcher__button"
-          aria-label={t(labelKey)}
+          aria-label={footer ? `${t("language.label")}: ${t(labelKey)}` : t(labelKey)}
           aria-pressed={current === language}
           onClick={() => void i18n.changeLanguage(language)}
         >
-          <img src={flag} alt="" width={28} height={21} />
+          {footer ? (
+            t(labelKey)
+          ) : (
+            <>
+              <img src={flag} alt="" width={28} height={21} />
+              <span
+                className={`landing-language-code landing-language-code--${language}`}
+                aria-hidden="true"
+              />
+            </>
+          )}
         </button>
       ))}
     </div>

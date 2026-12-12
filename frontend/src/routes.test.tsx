@@ -11,7 +11,10 @@ describe("rotas", () => {
   it("renderiza cada rota conhecida", async () => {
     const { unmount } = renderApp({ route: "/", language: "pt-BR" });
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
     unmount();
 
@@ -61,7 +64,10 @@ describe("rotas", () => {
     await user.click(screen.getByRole("link", { name: "Voltar para o início" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
   });
 });
@@ -84,7 +90,10 @@ describe("navegação", () => {
     await user.click(nav.getByRole("link", { name: "Início" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Descubra projetos de impacto social" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Grandes mudanças começam com pequenas conexões.",
+      }),
     ).toBeInTheDocument();
   });
 

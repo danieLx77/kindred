@@ -29,13 +29,15 @@ describe("Home", () => {
     const xhr = vi.spyOn(window.XMLHttpRequest.prototype, "send");
     renderApp({ language: "pt-BR" });
 
-    expect(screen.getByRole("banner")).toHaveTextContent("Kindred");
+    expect(
+      within(screen.getByRole("banner")).getByRole("link", { name: "Kindred" }),
+    ).toBeInTheDocument();
     const main = within(screen.getByRole("main"));
     expect(main.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Descubra projetos de impacto social",
+      "Grandes mudanças começam com pequenas conexões.",
     );
     expect(main.getByText(/encontrar iniciativas sociais/i)).toBeInTheDocument();
-    expect(main.getByRole("heading", { level: 2 })).toHaveTextContent("página oficial");
+    expect(main.getByRole("heading", { name: "Descubra com confiança." })).toBeInTheDocument();
     expect(main.getByRole("link", { name: "Explorar projetos" })).toHaveAttribute(
       "href",
       "/explore",
@@ -69,10 +71,10 @@ describe("Home", () => {
     await user.click(screen.getByRole("button", { name: "Inglês (Estados Unidos)" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Discover social impact projects" }),
+      screen.getByRole("heading", { level: 1, name: "Big changes begin with small connections." }),
     ).toBeInTheDocument();
     expect(screen.getByText(/learn about the work they do/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("official project page");
+    expect(screen.getByRole("heading", { name: "Discover with confidence." })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore projects" })).toHaveAttribute(
       "href",
       "/explore",
@@ -104,14 +106,22 @@ describe("Home", () => {
     const field = screen.getByRole("searchbox", { name: "Search social projects" });
     const submit = screen.getByRole("button", { name: "Search" });
 
-    for (const control of [explore, field, submit]) {
+    for (const control of [
+      screen.getByRole("button", { name: "Menu" }),
+      within(screen.getByRole("banner")).getByRole("link", {
+        name: "Explore projects in the catalog",
+      }),
+      field,
+      submit,
+      explore,
+    ]) {
       await user.tab();
       expect(control).toHaveFocus();
     }
 
     await user.tab({ shift: true });
-    expect(field).toHaveFocus();
-    await user.tab({ shift: true });
+    expect(submit).toHaveFocus();
+    await user.tab();
     expect(explore).toHaveFocus();
 
     await user.keyboard("{Enter}");
