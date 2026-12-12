@@ -31,6 +31,8 @@ describe("App", () => {
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Explore projects" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Discover initiatives that change lives." }),
+    ).toBeInTheDocument();
   });
 });

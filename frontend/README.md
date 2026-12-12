@@ -73,3 +73,11 @@ export default defineConfig([
 ])
 
 ```
+
+## Kindred Explore
+
+A rota `/explore` usa o contrato atual de `GET /api/v1/projects`. A busca envia `q` e a paginação envia o cursor opaco. Links de categorias e buscas populares geram consultas textuais. O seletor de causa preenche o campo de busca e o controle de localização direciona o usuário à busca textual. O chip indica o termo enviado e sua remoção volta ao início do catálogo.
+
+Para evoluir os resultados, o backend precisará definir os parâmetros e a semântica de filtros por causa e localização, mais recentes, destaque, urgência e ordenação. Hoje a Explore preserva a ordem retornada pelo catálogo e oferece navegação Anterior/Próxima e retorno à primeira página. A resposta atual informa a página corrente e o próximo cursor. Contagem total e navegação direta por número dependem de dados e mecanismos adicionais.
+
+Os cards consomem os projetos retornados pela API Kindred. Para validação local, os testes interceptam a resposta com MSW. As fotos das categorias são as variantes ilustrativas da landing, usadas com os enquadramentos da Explore. O texto editorial dos exemplos permanece na especificação visual local.

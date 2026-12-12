@@ -71,7 +71,10 @@ describe("Project Detail", () => {
       "Carregando detalhes do projeto…",
     );
     gate.release();
-    const title = await screen.findByRole("heading", { name: full.title, level: 1 });
+    const title = await screen.findByRole("heading", {
+      name: full.title,
+      level: 1,
+    });
     expect(title).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Learning for all · Kindred"));
     for (const text of [
@@ -251,9 +254,9 @@ describe("Project Detail", () => {
     );
     const { user } = renderJourney("/");
     await user.type(screen.getByRole("searchbox"), "education{Enter}");
-    await screen.findByRole("link", { name: "Another project" });
+    await screen.findByRole("link", { name: "Conhecer projeto Another project" });
     await user.click(screen.getByRole("button", { name: "Próxima" }));
-    await user.click(await screen.findByRole("link", { name: full.title }));
+    await user.click(await screen.findByRole("link", { name: `Conhecer projeto ${full.title}` }));
     expect(screen.getByLabelText("Location")).toHaveTextContent("/projects/42");
     expect(await screen.findByRole("link", { name: /site externo/i })).toHaveAttribute(
       "href",
